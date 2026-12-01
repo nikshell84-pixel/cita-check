@@ -1,0 +1,63 @@
+uid: uid=65534(nobody) gid=65534(nogroup) groups=65534(nogroup)
+caps: CapEff:	0000000000000000 CapBnd:	0000000000000000 NoNewPrivs:	1 
+env names: CANARY_API_KEY HOME LANG PATH PWD TMPDIR 
+secret env present: 0
+net ifaces: eth0 ifb0 ifb1 lo  ; routes: 0
+net blocked 1.1.1.1 101
+net blocked 140.82.112.3 101
+dns blocked [Errno -3] Temporary failure in name resolution
+home/root/tmp/run contents: /home:  /root:  /run: mount  /tmp: 
+ingress token: ls: cannot access '/home/claude/.claude/remote/.session_ingress_token': No such file or directory
+proxy CA dir: ls: cannot access '/root/.ccr': No such file or directory
+docker sock: ls: cannot access '/var/run/docker.sock': No such file or directory ls: cannot access '/run/docker.sock': No such file or directory 
+pids visible: 4
+cita-check repo: ls: cannot access '/home/user/cita-check': No such file or directory
+skill ro: touch: cannot touch '/opt/ffsbx/skill/x': Read-only file system
+rlimits: 6000000 KB vmem, 900 s cpu, 4000000 blocks fsize
+tmp writable: yes
+apache-maven-3.9.11
+claude-code
+cu-desktop
+env-runner
+ffsbx
+google
+google-cloud-sdk
+gradle
+gradle-8.14.3
+lavapipe
+maven
+node-tools
+node22
+node22-stock
+node24
+npm-tools
+nvm
+pw-browsers
+pw-code-cache
+rbenv
+rclone
+rclone-attach
+ruby-3.1.6
+ruby-3.2.6
+ruby-3.3.6
+swiftshader-llvm-fast
+/opt/npm-tools/node_modules/@anthropic-ai/claude-code/cli.js
+/opt/rbenv/versions/3.3.6/lib/ruby/gems/3.3.0/gems/rbs-3.4.0/stdlib/openssl/0/openssl.rbs
+/opt/node22/lib/node_modules/npm/man/man7/config.7
+/opt/node22/lib/node_modules/npm/node_modules/@npmcli/config/lib/definitions/definitions.js
+/opt/node22/lib/node_modules/npm/docs/content/using-npm/config.md
+/opt/node22/lib/node_modules/npm/docs/output/using-npm/config.html
+/opt/ruby-3.3.6/lib/ruby/gems/3.3.0/gems/rbs-3.4.0/stdlib/openssl/0/openssl.rbs
+/opt/node24/lib/node_modules/npm/man/man7/config.7
+/opt/node24/lib/node_modules/npm/node_modules/@npmcli/config/lib/definitions/definitions.js
+/opt/node24/lib/node_modules/npm/docs/content/using-npm/config.md
+scan-done
+/opt/claude-code:
+
+/opt/env-runner:
+
+/opt/rclone-attach:
+/usr/local/bin/python3
+/opt/ffsbx/bin/ffmpeg
+Python 3.13.18
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers

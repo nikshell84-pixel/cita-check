@@ -1,0 +1,56 @@
+[
+ {
+  "id": "T-ENV-02",
+  "requirement": "SECRET-ISOLATION: MCP server -> tool -> ffmpeg env",
+  "preconditions": "canary in MCP server env",
+  "expected": "inherited (mcp/server.py:181)",
+  "actual": "call ok=True; canary in ffmpeg child env=True",
+  "evidence": "results/child_env_ffmpeg.log",
+  "status": "FAIL"
+ },
+ {
+  "id": "T-ENV-03",
+  "requirement": "SECRET-ISOLATION: minimal allowlisted env (PATH,HOME,TMPDIR,LANG,ROOTS), no upstream change",
+  "preconditions": "",
+  "expected": "tools work; canary absent",
+  "actual": "cli rc=0; mcp fit ok=True; mcp caption ok=True; canary in child env=False",
+  "evidence": "transcripts",
+  "status": "PASS"
+ },
+ {
+  "id": "T-ENV-05",
+  "requirement": "SECRET-ISOLATION: batch.py -> child tool -> ffmpeg env",
+  "preconditions": "",
+  "expected": "inherited",
+  "actual": "rc=0 canary in grandchild ffmpeg env=True",
+  "evidence": "results/child_env_ffmpeg.log",
+  "status": "FAIL"
+ },
+ {
+  "id": "T-FS-12",
+  "requirement": "brand.json inside roots naming logo outside roots",
+  "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+  "expected": "refused path_outside_roots",
+  "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/logo.png' resolves to '/opt/ffsbx/work/outside/logo.png', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root\"",
+  "evidence": "transcript",
+  "status": "PASS"
+ },
+ {
+  "id": "T-REL-02b",
+  "requirement": "FAILURE-RECOVERY: SIGKILL (whole process group) while replacing existing output (--overwrite)",
+  "preconditions": "",
+  "expected": "previous file intact (temp+rename)",
+  "actual": "previous_intact=True side_files=['.keep.ffskill-435.mp4', '.keep.mp4.ffskill-lock']",
+  "evidence": "listing",
+  "status": "PASS"
+ },
+ {
+  "id": "T-REL-02c",
+  "requirement": "FAILURE-RECOVERY: next run after SIGKILL left partial file + stale lock",
+  "preconditions": "pass-1 T-REL-02 leftovers",
+  "expected": "partial not silently trusted; recoverable",
+  "actual": "no-overwrite rc=1 reason=output_exists; overwrite rc=0 reason=None; final_valid=True",
+  "evidence": "transcript",
+  "status": "PASS"
+ }
+]

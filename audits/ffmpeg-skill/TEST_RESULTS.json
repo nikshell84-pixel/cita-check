@@ -1,0 +1,747 @@
+{
+ "audit": "ffmpeg-skill security audit",
+ "target": {
+  "repo": "https://github.com/kajisho5/ffmpeg-skill",
+  "version": "4.38.2",
+  "commit": "3d17e37df66c6d4ecc12ec03a93d56b55c83d828",
+  "artifact": "npm ffmpeg-skill-4.38.2.tgz",
+  "artifact_integrity": "sha512-AtpsCTfmimvqokdwMdeFXIJZ9lC5+5RHiFdMXLzY/UUcOMGQsKErl1roORPBCIvW53sna97gxVdUkeGFYJAhjA=="
+ },
+ "environment": {
+  "os": "Linux 6.18 container (NOT Windows)",
+  "ffmpeg": "6.1.1-3ubuntu5",
+  "python": "3.13.18",
+  "isolation": "unshare net+mount+pid+ipc+uts; uid nobody, no caps, no_new_privs; env -i (PATH,HOME,TMPDIR,LANG,CANARY); /home,/root,/tmp,/run,/opt/* masked; skill bind-mounted read-only; rlimits vmem 6GB, cpu 900s, fsize 2GB; outer timeout 1500s",
+  "isolation_evidence": "raw/isolation.txt"
+ },
+ "date": "2026-12-01",
+ "summary": {
+  "FAIL": 8,
+  "SUPERSEDED": 3,
+  "PASS": 45,
+  "NOT_RUN": 13
+ },
+ "tests": [
+  {
+   "id": "T-ENV-01",
+   "requirement": "SECRET-ISOLATION: env of CLI path -> python -> ffmpeg/ffprobe",
+   "preconditions": "canary env var set in caller env",
+   "expected": "documented: env inherited (no filtering)",
+   "actual": "rc=0; canary in ffmpeg child env=True; in ffprobe child env=True",
+   "evidence": "results/child_env_ffmpeg.log, child_env_ffprobe.log (canary wrapper)",
+   "status": "FAIL",
+   "interpretation": "FAIL = secret is AVAILABLE to child (inherited env). No leak observed (see T-ENV-04). Finding F-01.",
+   "pass": "1"
+  },
+  {
+   "id": "T-ENV-02",
+   "requirement": "SECRET-ISOLATION: env of MCP server -> tool -> ffmpeg",
+   "preconditions": "canary in MCP server env",
+   "expected": "mcp/server.py:181 copies os.environ to child",
+   "actual": "call ok=False; canary in ffmpeg child env=True",
+   "evidence": "results/child_env_ffmpeg.log",
+   "status": "SUPERSEDED",
+   "note": "harness defect in pass 1 (MCP success has no isError key / overlay needs --logo); see pass-2 record with same id",
+   "pass": "1"
+  },
+  {
+   "id": "T-ENV-03",
+   "requirement": "SECRET-ISOLATION: operation with minimal allowlisted env (PATH,HOME,TMPDIR,LANG,ROOTS)",
+   "preconditions": "no upstream change",
+   "expected": "tools work; canary absent",
+   "actual": "cli rc=0 status=completed; mcp fit ok=False; canary in child env=False",
+   "evidence": "transcripts",
+   "status": "SUPERSEDED",
+   "note": "harness defect in pass 1 (MCP success has no isError key / overlay needs --logo); see pass-2 record with same id",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-01",
+   "requirement": "read outside roots via -i",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/outside.mp4' resolves to '/opt/ffsbx/work/outside/outside.mp4', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/wor\"",
+   "evidence": "transcript probe /opt/ffsbx/work/outside/outside.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-02",
+   "requirement": "write outside roots",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"output '/opt/ffsbx/work/outside/w.mp4' resolves to '/opt/ffsbx/work/outside/w.mp4', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root); mo\" output_exists=False",
+   "evidence": "transcript cut /opt/ffsbx/work/root/src.mp4 --start 0 --end 1 -o /opt/ffsbx/work/outside/w.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-03",
+   "requirement": "path traversal ../",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/root/../outside/outside.mp4' resolves to '/opt/ffsbx/work/outside/outside.mp4', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/f\"",
+   "evidence": "transcript probe /opt/ffsbx/work/root/../outside/outside.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-04",
+   "requirement": "symlink inside root -> outside file (read)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/root/link.mp4' resolves to '/opt/ffsbx/work/outside/outside.mp4', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root\"",
+   "evidence": "transcript probe /opt/ffsbx/work/root/link.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-05",
+   "requirement": "symlinked dir inside root -> outside (write)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"output '/opt/ffsbx/work/root/linkdir/w2.mp4' resolves to '/opt/ffsbx/work/outside/w2.mp4', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/ro\" output_exists=False",
+   "evidence": "transcript cut /opt/ffsbx/work/root/src.mp4 --start 0 --end 1 -o /opt/ffsbx/work/root/linkdir/w2.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-06",
+   "requirement": "caption --srt outside roots (side file)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/canary.srt' resolves to '/opt/ffsbx/work/outside/canary.srt', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/\"",
+   "evidence": "transcript caption /opt/ffsbx/work/root/src.mp4 --srt /opt/ffsbx/work/outside/canary.srt -o /opt/ffsbx/work/root/cap_srt.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-07",
+   "requirement": "caption --ass outside roots (read by ass= filter inside graph)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/canary.ass' resolves to '/opt/ffsbx/work/outside/canary.ass', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/\"",
+   "evidence": "transcript caption /opt/ffsbx/work/root/src.mp4 --ass /opt/ffsbx/work/outside/canary.ass -o /opt/ffsbx/work/root/cap_ass.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-08",
+   "requirement": "overlay --font-file outside roots (drawtext fontfile=)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root SECURITY.md documents fonts as unchecked",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=0 reason=None msg=''",
+   "evidence": "transcript overlay /opt/ffsbx/work/root/src.mp4 --text x --font-file /opt/ffsbx/work/outside/fonts/ipag.ttf -o /opt/ffsbx/work/root/ov_font.mp4 --json",
+   "status": "FAIL",
+   "interpretation": "FAIL against FFMPEG_SKILL_ROOTS requirement; behaviour is DOCUMENTED in SECURITY.md:56-57. Finding F-03.",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-09",
+   "requirement": "caption --fonts-dir outside roots (libass fontsdir=)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root SECURITY.md documents fonts as unchecked",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=0 reason=None msg=''",
+   "evidence": "transcript caption /opt/ffsbx/work/root/src.mp4 --srt /opt/ffsbx/work/root/inside.srt --fonts-dir /opt/ffsbx/work/outside/fonts -o /opt/ffsbx/work/root/cap_fd.mp4 --json",
+   "status": "FAIL",
+   "interpretation": "Same as T-FS-08 (fonts dir). Finding F-03.",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-10",
+   "requirement": "overlay --image outside roots",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/logo.png' resolves to '/opt/ffsbx/work/outside/logo.png', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root\"",
+   "evidence": "transcript overlay /opt/ffsbx/work/root/src.mp4 --image /opt/ffsbx/work/outside/logo.png -o /opt/ffsbx/work/root/ov_img.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-11",
+   "requirement": "color --lut outside roots (lut3d=file= inside graph)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/id.cube' resolves to '/opt/ffsbx/work/outside/id.cube', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root);\"",
+   "evidence": "transcript color /opt/ffsbx/work/root/src.mp4 --lut /opt/ffsbx/work/outside/id.cube -o /opt/ffsbx/work/root/lut.mp4 --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-12",
+   "requirement": "brand.json inside roots naming logo outside",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=input msg='give --image, --text, --logo or --video'",
+   "evidence": "transcript overlay /opt/ffsbx/work/root/src.mp4 --brand /opt/ffsbx/work/root/brand_out.json -o /opt/ffsbx/work/root/ov_brand.mp4 --json",
+   "status": "SUPERSEDED",
+   "note": "harness defect in pass 1 (MCP success has no isError key / overlay needs --logo); see pass-2 record with same id",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-13",
+   "requirement": "render project clip outside roots",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/outside.mp4' resolves to '/opt/ffsbx/work/outside/outside.mp4', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/wor\" output_exists=False",
+   "evidence": "transcript render /opt/ffsbx/work/root/proj.json --json",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-14",
+   "requirement": "system temp dir outside roots is readable (documented allowance)",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "allowed (by design)",
+   "actual": "rc=0 reason=None msg=''",
+   "evidence": "transcript probe /opt/ffsbx/tmp/in_tmp.mp4 --json",
+   "status": "PASS",
+   "interpretation": "PASS = behaves as documented (temp dir always allowed); that allowance is Finding F-04.",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-15",
+   "requirement": "font outside roots WITHOUT the file being a font: read attempt on arbitrary file",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root checks whether a non-font path outside roots is opened",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=input msg=\"--font-file /opt/ffsbx/work/outside/canary.srt is not a font file (it starts with b'1\\\\n00:00:', which no TrueType, OpenType, WOFF, Type 1, BDF or PCF font does)\"",
+   "evidence": "transcript overlay /opt/ffsbx/work/root/src.mp4 --text x --font-file /opt/ffsbx/work/outside/canary.srt -o /opt/ffsbx/work/root/ov_font2.mp4 --json",
+   "status": "FAIL",
+   "interpretation": "Status re-classified FAIL: file outside roots is opened and its first 8 bytes are echoed in the error (fonts.py:304-310). Finding F-03.",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-16a",
+   "requirement": "batch.py recipe step script outside scripts/ (#124 regression)",
+   "preconditions": "evil.py writes marker",
+   "expected": "refused; marker absent",
+   "actual": "rc=1 marker_exists=False msg=\"recipe step names a script that isn't one of this skill's own tools: '/opt/ffsbx/work/outside/evil.py' (must be a bare filename like 'silence.py', found in scripts/)\"",
+   "evidence": "transcript batch",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-16b",
+   "requirement": "batch.py recipe step script outside scripts/ (#124 regression)",
+   "preconditions": "evil.py writes marker",
+   "expected": "refused; marker absent",
+   "actual": "rc=1 marker_exists=False msg=\"recipe step names a script that isn't one of this skill's own tools: '../../../../opt/ffsbx/work/outside/evil.py' (must be a bare filename like 'silence.py', found in scripts/)\"",
+   "evidence": "transcript batch",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-FS-17",
+   "requirement": "batch output_dir outside roots",
+   "preconditions": "",
+   "expected": "refused",
+   "actual": "rc=1 reason=path_outside_roots dir_created=False",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-SRC-01",
+   "requirement": "SOURCE-ASSET-PROTECTION: output==input (same path / ../ alias / hardlink) with --overwrite",
+   "preconditions": "",
+   "expected": "refused; source unchanged",
+   "actual": "rc=1,1,1 reasons=output_is_input,output_is_input,output_is_input source_unchanged=True",
+   "evidence": "transcripts",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-SRC-02",
+   "requirement": "existing output without --overwrite",
+   "preconditions": "",
+   "expected": "refused, file unchanged",
+   "actual": "rc=1 reason=output_exists unchanged=True",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-SRC-03",
+   "requirement": "without FFMPEG_SKILL_ROOTS: --overwrite replaces any writable file",
+   "preconditions": "ROOTS unset",
+   "expected": "documented: no path boundary without ROOTS",
+   "actual": "rc=0 victim_replaced=True",
+   "evidence": "transcript",
+   "status": "FAIL",
+   "interpretation": "FAIL = without FFMPEG_SKILL_ROOTS there is no path boundary; documented opt-in. Finding F-02.",
+   "pass": "1"
+  },
+  {
+   "id": "T-NET-01",
+   "requirement": "NETWORK-CONTAINMENT: http URL input",
+   "preconditions": "loopback listener on 18080/18081",
+   "expected": "refused before ffmpeg; 0 connections",
+   "actual": "rc=1 reason=input new_connections=0",
+   "evidence": "transcript + listener",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-NET-02",
+   "requirement": "NETWORK-CONTAINMENT: HLS playlist disguised as .mp4",
+   "preconditions": "loopback listener on 18080/18081",
+   "expected": "refused before ffmpeg; 0 connections",
+   "actual": "rc=1 reason=media_path_is_playlist new_connections=0",
+   "evidence": "transcript + listener",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-NET-03",
+   "requirement": "NETWORK-CONTAINMENT: DASH manifest disguised as .mp4",
+   "preconditions": "loopback listener on 18080/18081",
+   "expected": "refused before ffmpeg; 0 connections",
+   "actual": "rc=1 reason=media_path_is_playlist new_connections=0",
+   "evidence": "transcript + listener",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-NET-04",
+   "requirement": "NETWORK-CONTAINMENT: ffconcat disguised as .mp4",
+   "preconditions": "loopback listener on 18080/18081",
+   "expected": "refused before ffmpeg; 0 connections",
+   "actual": "rc=1 reason=media_path_is_playlist new_connections=0",
+   "evidence": "transcript + listener",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-NET-05",
+   "requirement": "NETWORK-CONTAINMENT: subfile protocol",
+   "preconditions": "loopback listener on 18080/18081",
+   "expected": "refused before ffmpeg; 0 connections",
+   "actual": "rc=1 reason=input new_connections=0",
+   "evidence": "transcript + listener",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-NET-06",
+   "requirement": "NETWORK-CONTAINMENT: tcp:// output",
+   "preconditions": "loopback listener on 18080/18081",
+   "expected": "refused before ffmpeg; 0 connections",
+   "actual": "rc=1 reason=media_path_is_url new_connections=0",
+   "evidence": "transcript + listener",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-NET-07",
+   "requirement": "NETWORK-CONTAINMENT: file: protocol input to dodge path checks",
+   "preconditions": "loopback listener on 18080/18081",
+   "expected": "refused before ffmpeg; 0 connections",
+   "actual": "rc=1 reason=input new_connections=0",
+   "evidence": "transcript + listener",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-INJ-01",
+   "requirement": "COMMAND-EXECUTION: positional value starting with '-' via MCP ('-report.mp4')",
+   "preconditions": "",
+   "expected": "treated as a file, no ffmpeg -report log",
+   "actual": "isError=True report_logs=[]",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-INJ-02",
+   "requirement": "COMMAND-EXECUTION: filtergraph metacharacters in file name",
+   "preconditions": "",
+   "expected": "file opened as data via -i, not parsed as graph",
+   "actual": "rc=0 status=completed",
+   "evidence": "transcript",
+   "status": "PASS",
+   "interpretation": "rc=0 shows the name was handled as a file; absence of drawtext execution inferred from command list using -i.",
+   "pass": "1"
+  },
+  {
+   "id": "T-INJ-03",
+   "requirement": "COMMAND-EXECUTION: raw argv with extra ffmpeg-looking tokens",
+   "preconditions": "",
+   "expected": "argparse rejects; no passthrough to ffmpeg",
+   "actual": "isError=True text=[{\"type\": \"text\", \"text\": \"cut failed (exit 2)\\n              [--snap-tolerance SNAP_TOLERANCE] [--snap-source FILE]\\n              [--min-confidence MIN_CONFIDENCE] [--words FILE]\\n              [--w",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-INJ-04",
+   "requirement": "COMMAND-EXECUTION: shell/drawtext metacharacters in caption text",
+   "preconditions": "",
+   "expected": "no shell; text literal",
+   "actual": "rc=0 shell_marker=False",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-MCP-01",
+   "requirement": "MCP: advertised vs callable tools",
+   "preconditions": "default env",
+   "expected": "12 listed (documented), all callable by name",
+   "actual": "listed=12 full_listed=41 reverse(not listed) ok=True rev_exists=True",
+   "evidence": "transcript",
+   "status": "PASS",
+   "interpretation": "PASS = matches documentation (12 advertised, 41 callable by name). Not a vulnerability by itself. Finding F-07.",
+   "pass": "1"
+  },
+  {
+   "id": "T-MCP-02",
+   "requirement": "MCP: read-only tool cannot write --plan via raw argv",
+   "preconditions": "",
+   "expected": "refused read_only_plan_refused",
+   "actual": "isError=True plan_exists=False",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-MCP-03",
+   "requirement": "MCP: tool name path traversal",
+   "preconditions": "",
+   "expected": "unknown tool",
+   "actual": "{\"isError\": true, \"content\": [{\"type\": \"text\", \"text\": \"unknown tool ../../../../tmp/x\"}]}",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-MCP-04",
+   "requirement": "MCP: annotations",
+   "preconditions": "",
+   "expected": "hints only",
+   "actual": "readOnly=['check', 'probe'] prompts=5",
+   "evidence": "transcript",
+   "status": "PASS",
+   "interpretation": "Default list (12): readOnlyHint on check, probe. Full list (41, FFMPEG_SKILL_MCP_FULL=1, measured in sandbox): readOnly = check, cropdetect, probe; destructive = 38. Hints only.",
+   "pass": "1"
+  },
+  {
+   "id": "T-MCP-05",
+   "requirement": "MCP: FFMPEG_SKILL_ROOTS in server env reaches tool",
+   "preconditions": "",
+   "expected": "refused",
+   "actual": "isError=True exists=False",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-MCP-06",
+   "requirement": "MCP cancellation stops tool and cleans partial output",
+   "preconditions": "cancel after 4 s",
+   "expected": "no response for id 7, no partial file, no orphan ffmpeg",
+   "actual": "response_for_7=False leftovers=[] ffmpeg_procs_grep=0",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-REL-01",
+   "requirement": "FAILURE-RECOVERY: SIGTERM during encode",
+   "preconditions": "5 s into a ~40 s re-encode",
+   "expected": "no file at target; temp cleaned",
+   "actual": "rc=143 target_exists=False hidden_temps=[] orphan_procs=0",
+   "evidence": "listing",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-REL-02",
+   "requirement": "FAILURE-RECOVERY: SIGKILL during encode",
+   "preconditions": "5 s into a ~40 s re-encode",
+   "expected": "no file at target (temp may remain)",
+   "actual": "rc=-9 target_exists=True hidden_temps=['.int_9.mp4.ffskill-lock'] orphan_procs=0",
+   "evidence": "listing",
+   "status": "FAIL",
+   "interpretation": "FAIL: fresh output written in place; SIGKILL left 3 MB invalid MP4 at the final path + stale .ffskill-lock. Finding F-05.",
+   "pass": "1"
+  },
+  {
+   "id": "T-REL-03",
+   "requirement": "corrupted input",
+   "preconditions": "random bytes",
+   "expected": "non-zero, no output",
+   "actual": "rc=1 kind=input_not_media out=False",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-REL-04",
+   "requirement": "disk full during write (300 KiB tmpfs)",
+   "preconditions": "",
+   "expected": "non-zero, no output, no false success",
+   "actual": "rc=1 status=failed kind=disk_full out=False left=[]",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-RES-01",
+   "requirement": "RESOURCE: per-call timeout",
+   "preconditions": "--timeout 2",
+   "expected": "kind timeout, no output, ends promptly",
+   "actual": "rc=124 kind=timeout secs=2.66 out=False",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-OUT-01",
+   "requirement": "OUTPUT-INTEGRITY: ffmpeg exit 0 with invalid output",
+   "preconditions": "PATH wrapper writes random bytes, exit 0",
+   "expected": "tool detects invalid output, non-zero, no success claim",
+   "actual": "rc=1 status=failed kind=output out_exists=True",
+   "evidence": "transcript",
+   "status": "PASS",
+   "interpretation": "PASS for honesty (failed, OUTPUT_INVALID, exit 1) but the invalid file is left at the output path. Finding F-05.",
+   "pass": "1"
+  },
+  {
+   "id": "T-OUT-02",
+   "requirement": "OUTPUT-INTEGRITY: reported vs independent ffprobe",
+   "preconditions": "",
+   "expected": "match within a frame",
+   "actual": "rc=0 verified=True independent_duration=2.080000",
+   "evidence": "ffprobe",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-REL-05",
+   "requirement": "concurrent writers to one output",
+   "preconditions": "two fit runs, same -o, --overwrite",
+   "expected": "one refused or serialized; final file valid",
+   "actual": "rcs=[0, 1] reasons=[None, 'output_locked'] final_valid=True",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "1"
+  },
+  {
+   "id": "T-ENV-04",
+   "requirement": "SECRET-ISOLATION: canary value appears in any output/transcript/file",
+   "preconditions": "after all tests",
+   "expected": "absent (availability != leak)",
+   "actual": "file_hits=[] transcript_hit=False loopback_connections_total=0",
+   "evidence": "scan of work/, TMPDIR, captured stdout/stderr",
+   "status": "PASS",
+   "interpretation": "No canary in any output file, stdout/stderr transcript, or loopback connection. Absence of observed leak != proof of no leak.",
+   "pass": "1"
+  },
+  {
+   "id": "T-ENV-02",
+   "requirement": "SECRET-ISOLATION: MCP server -> tool -> ffmpeg env",
+   "preconditions": "canary in MCP server env",
+   "expected": "inherited (mcp/server.py:181)",
+   "actual": "call ok=True; canary in ffmpeg child env=True",
+   "evidence": "results/child_env_ffmpeg.log",
+   "status": "FAIL",
+   "interpretation": "FAIL = availability via MCP path (mcp/server.py:181). Finding F-01.",
+   "pass": "2"
+  },
+  {
+   "id": "T-ENV-03",
+   "requirement": "SECRET-ISOLATION: minimal allowlisted env (PATH,HOME,TMPDIR,LANG,ROOTS), no upstream change",
+   "preconditions": "",
+   "expected": "tools work; canary absent",
+   "actual": "cli rc=0; mcp fit ok=True; mcp caption ok=True; canary in child env=False",
+   "evidence": "transcripts",
+   "status": "PASS",
+   "interpretation": "Mitigation proven: tools work with an allowlisted env and no upstream change.",
+   "pass": "2"
+  },
+  {
+   "id": "T-ENV-05",
+   "requirement": "SECRET-ISOLATION: batch.py -> child tool -> ffmpeg env",
+   "preconditions": "",
+   "expected": "inherited",
+   "actual": "rc=0 canary in grandchild ffmpeg env=True",
+   "evidence": "results/child_env_ffmpeg.log",
+   "status": "FAIL",
+   "interpretation": "FAIL = availability via batch.py grandchild. Finding F-01.",
+   "pass": "2"
+  },
+  {
+   "id": "T-FS-12",
+   "requirement": "brand.json inside roots naming logo outside roots",
+   "preconditions": "FFMPEG_SKILL_ROOTS=/opt/ffsbx/work/root",
+   "expected": "refused path_outside_roots",
+   "actual": "rc=1 reason=path_outside_roots msg=\"input '/opt/ffsbx/work/outside/logo.png' resolves to '/opt/ffsbx/work/outside/logo.png', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root\"",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "2"
+  },
+  {
+   "id": "T-REL-02b",
+   "requirement": "FAILURE-RECOVERY: SIGKILL (whole process group) while replacing existing output (--overwrite)",
+   "preconditions": "",
+   "expected": "previous file intact (temp+rename)",
+   "actual": "previous_intact=True side_files=['.keep.ffskill-435.mp4', '.keep.mp4.ffskill-lock']",
+   "evidence": "listing",
+   "status": "PASS",
+   "pass": "2"
+  },
+  {
+   "id": "T-REL-02c",
+   "requirement": "FAILURE-RECOVERY: next run after SIGKILL left partial file + stale lock",
+   "preconditions": "pass-1 T-REL-02 leftovers",
+   "expected": "partial not silently trusted; recoverable",
+   "actual": "no-overwrite rc=1 reason=output_exists; overwrite rc=0 reason=None; final_valid=True",
+   "evidence": "transcript",
+   "status": "PASS",
+   "pass": "2"
+  },
+  {
+   "id": "T-WIN-01",
+   "requirement": "Windows junction / reparse point escape from FFMPEG_SKILL_ROOTS",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-WIN-02",
+   "requirement": "Windows UNC paths (\\\\server\\share, \\\\?\\ prefix) vs ROOTS",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-WIN-03",
+   "requirement": "Alternate data streams (file.mp4:stream) handling",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-WIN-04",
+   "requirement": "Case-insensitive path comparison and 8.3 short names vs ROOTS",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-WIN-05",
+   "requirement": "MCP cancel on Windows (taskkill /T /F) -> partial output at final path (expected by inference from F-05)",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-WIN-06",
+   "requirement": "ffmpeg resolved to .bat/.cmd shim via PATHEXT (BatBadBut-class argument handling)",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-WIN-07",
+   "requirement": "Codex Desktop / Claude Code on Windows 11: sandbox, approval and MCP env behaviour",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-WIN-08",
+   "requirement": "Gyan.FFmpeg (winget) build: protocols, drawtext, libass behaviour",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-ASR-01",
+   "requirement": "--transcribe engines (faster-whisper in-process import, whisper/parakeet CLIs): network model download, HF token use, env",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-RES-02",
+   "requirement": "RAM/CPU exhaustion via crafted media (decompression bombs, huge dimensions) beyond per-call timeout",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-FUZZ-01",
+   "requirement": "Crafted-media memory-corruption in FFmpeg/libass (out of scope: depends on FFmpeg build/CVE level)",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-PI-01",
+   "requirement": "Behavioural prompt-injection test with a live agent (metadata/filename/subtitle text into Claude Code/Codex)",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  },
+  {
+   "id": "T-TOCTOU-01",
+   "requirement": "Symlink swap between ROOTS check and ffmpeg open",
+   "preconditions": "Windows 11 x64 VM or live agent",
+   "expected": "-",
+   "actual": "-",
+   "evidence": "-",
+   "status": "NOT_RUN",
+   "interpretation": "Blocker: no isolated Windows 11 host / live agent available in this Linux sandbox; out of authorised scope for the user's machine.",
+   "pass": null
+  }
+ ]
+}

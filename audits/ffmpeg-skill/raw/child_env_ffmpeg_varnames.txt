@@ -1,0 +1,8 @@
+      1 CANARY_API_KEY
+      1 FFMPEG_SKILL_ROOTS
+      1 HOME
+      1 LANG
+      1 PATH
+      1 PWD
+      1 TMPDIR
+      1 _FFMPEG_SKILL_OWNED

@@ -1,0 +1,164 @@
+[
+ {
+  "mcp": [
+   {
+    "jsonrpc": "2.0",
+    "id": 0,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": "2024-11-05",
+     "capabilities": {},
+     "clientInfo": {
+      "name": "a",
+      "version": "0"
+     }
+    }
+   },
+   {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+     "name": "cut",
+     "arguments": {
+      "input": "/opt/ffsbx/work/root/src.mp4",
+      "start": "0",
+      "end": "1",
+      "output": "/opt/ffsbx/work/root/e2.mp4"
+     }
+    }
+   }
+  ],
+  "responses": [
+   "{\"jsonrpc\": \"2.0\", \"id\": 0, \"result\": {\"protocolVersion\": \"2024-11-05\", \"capabilities\": {\"tools\": {}, \"prompts\": {}}, \"serverInfo\": {\"name\": \"ffmpeg-skill\", \"version\": \"4.38.2\"}, \"instructions\": \"Structured arguments: keys are the input_schema property names (argparse dests), positionals are passed by name, output -> -o. Or argv: the raw CLI list (non-canonical; all other keys are then ignored). Media paths must be absolute.\"}}",
+   "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"status\\\": \\\"completed\\\",\\n  \\\"wrote\\\": \\\"1.080 s (ASKED 1.000 s: 0.080 s longer), 320x240, 25.0 fps, picture and sound\\\",\\n  \\\"output\\\": \\\"/opt/ffsbx/work/root/e2.mp4\\\",\\n  \\\"dry_run\\\": false,\\n  \\\"commands\\\": [\\n    \\\"/opt/ffsbx/bin/ffmpeg -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -ss 0.000000 -i /opt/ffsbx/work/root/src.mp4 -t 1.000000 -c copy -movflags +faststart /opt/ffsbx/work/root/e2.mp4\\\"\\n  ],\\n  \\\"probe\\\": {\\n    \\\"file\\\": \\\"/opt/ffsbx/work/root/e2.mp4\\\",\\n    \\\"format\\\": \\\"mov,mp4,m4a,3gp,3g2,mj2\\\",\\n    \\\"duration\\\": 1.08,\\n    \\\"start_time\\\": 0.0,\\n    \\\"size_bytes\\\": 51497,\\n    \\\"bitrate\\\": 381459,\\n    \\\"video\\\": {\\n      \\\"codec\\\": \\\"h264\\\",\\n      \\\"profile\\\": \\\"High\\\",\\n      \\\"width\\\": 320,\\n      \\\"height\\\": 240,\\n      \\\"display_aspect\\\": \\\"4:3\\\",\\n      \\\"sample_aspect_ratio\\\": \\\"1:1\\\",\\n      \\\"fps\\\": 25.0,\\n      \\\"r_frame_rate\\\": \\\"25/1\\\",\\n      \\\"avg_frame_rate\\\": \\\"25/1\\\",\\n      \\\"variable_frame_rate_suspected\\\": false,\\n      \\\"pix_fmt\\\": \\\"yuv420p\\\",\\n      \\\"bit_depth\\\": 8,\\n      \\\"hdr\\\": false,\\n      \\\"hdr_signal\\\": false,\\n      \\\"bt2020_or_hdr\\\": false,\\n      \\\"hdr_format\\\": null,\\n      \\\"dolby_vision\\\": null,\\n      \\\"hdr10_static\\\": null,\\n      \\\"color_space\\\": null,\\n      \\\"color_primaries\\\": null,\\n      \\\"color_transfer\\\": null,\\n      \\\"color_range\\\": null,\\n      \\\"rotation\\\": 0,\\n      \\\"nb_frames\\\": 27,\\n      \\\"duration\\\": 1.08,\\n      \\\"tagged_duration\\\": null,\\n      \\\"start_time\\\": 0.0,\\n      \\\"bitrate\\\": 296333\\n    },\\n    \\\"audio\\\": {\\n      \\\"codec\\\": \\\"aac\\\",\\n      \\\"channels\\\": 1,\\n      \\\"channel_layout\\\": \\\"mono\\\",\\n      \\\"sample_rate\\\": 44100,\\n      \\\"bitrate\\\": 70315,\\n      \\\"duration\\\": 1.020998,\\n      \\\"start_time\\\": 0.0,\\n      \\\"tagged_duration\\\": null\\n    },\\n    \\\"subtitle_streams\\\": 0,\\n    \\\"data_streams\\\": 0,\\n    \\\"stream_counts\\\": {\\n      \\\"video\\\": 1,\\n      \\\"audio\\\": 1\\n    },\\n    \\\"chapters\\\": [],\\n    \\\"tags\\\": {},\\n    \\\"timecode\\\": {\\n      \\\"value\\\": null,\\n      \\\"drop_frame\\\": null,\\n      \\\"source\\\": null\\n    },\\n    \\\"subtitle_stream_details\\\": [],\\n    \\\"audio_streams\\\": [\\n      {\\n        \\\"index\\\": 0,\\n        \\\"codec\\\": \\\"aac\\\",\\n        \\\"channels\\\": 1,\\n        \\\"channel_layout\\\": \\\"mono\\\",\\n        \\\"sample_rate\\\": 44100,\\n        \\\"language\\\": \\\"und\\\",\\n        \\\"title\\\": null\\n      }\\n    ]\\n  },\\n  \\\"output_identity\\\": {\\n    \\\"size\\\": 51497,\\"
+  ]
+ },
+ {
+  "cmd": [
+   "cut",
+   "/opt/ffsbx/work/root/src.mp4",
+   "--start",
+   "0",
+   "--end",
+   "1",
+   "-o",
+   "/opt/ffsbx/work/root/e3.mp4",
+   "--json"
+  ],
+  "rc": 0,
+  "stdout": "  \"subtitle_stream_details\": [],\n    \"audio_streams\": [\n      {\n        \"index\": 0,\n        \"codec\": \"aac\",\n        \"channels\": 1,\n        \"channel_layout\": \"mono\",\n        \"sample_rate\": 44100,\n        \"language\": \"und\",\n        \"title\": null\n      }\n    ]\n  },\n  \"output_identity\": {\n    \"size\": 51497,\n    \"mtime_ns\": 1796159557104703774\n  },\n  \"verified\": true,\n  \"lossless\": true,\n  \"verification\": [\n    {\n      \"step\": \"probe\",\n      \"ok\": true\n    },\n    {\n      \"step\": \"copy_span\",\n      \"property\": \"output_duration\",\n      \"expected\": 1.0,\n      \"measured\": 1.08,\n      \"delta\": 0.08,\n      \"tolerance\": 0.24,\n      \"provenance\": \"input_premeasurement\",\n      \"ok\": true\n    },\n    {\n      \"step\": \"streams\",\n      \"property\": \"stream_inventory\",\n      \"expected\": {\n        \"video\": true,\n        \"audio\": true\n      },\n      \"measured\": {\n        \"video\": true,\n        \"audio\": true\n      },\n      \"expected_count\": {\n        \"video\": 1,\n        \"audio\": 1\n      },\n      \"measured_count\": {\n        \"video\": 1,\n        \"audio\": 1\n      },\n      \"provenance\": \"input_premeasurement\",\n      \"ok\": true\n    },\n    {\n      \"step\": \"stream_lengths\",\n      \"property\": \"stream_end\",\n      \"measured\": {\n        \"video\": 1.08,\n        \"audio\": 1.020998\n      },\n      \"tolerance\": 0.25,\n      \"provenance\": \"input_premeasurement\",\n      \"ends\": {\n        \"video\": 1.08,\n        \"audio\": 1.021\n      },\n      \"shortfall\": {\n        \"video\": 0.0,\n        \"audio\": 0.059\n      },\n      \"input_shortfall\": {\n        \"video\": 0.0,\n        \"audio\": 0.0\n      },\n      \"ok\": true\n    },\n    {\n      \"step\": \"decode\",\n      \"property\": \"decodable\",\n      \"frames\": {\n        \"video\": {\n          \"head\": 25,\n          \"tail\": 25\n        },\n        \"audio\": {\n          \"head\": 44,\n          \"tail\": 44\n        }\n      },\n      \"window\": 1.0,\n      \"ok\": true\n    }\n  ],\n  \"unverified\": [\n    \"picture_content\"\n  ],\n  \"encoder\": \"copy\",\n  \"expected_duration\": 1.0,\n  \"duration_error_ms\": 80.0,\n  \"precision\": \"packet\",\n  \"reencoded\": false,\n  \"dropped_non_av_streams\": false,\n  \"dropped_audio_streams\": 0,\n  \"requested_start\": 0.0,\n  \"requested_end\": 1.0,\n  \"requested_segments\": null,\n  \"snapped_segments\": [\n    [\n      0.0,\n      1.0\n    ]\n  ],\n  \"word_segments\": null,\n  \"requested_duration\": 1.0,\n  \"output_duration\": 1.08,\n  \"duration_delta_seconds\": 0.08,\n  \"mode\": \"copy\",\n  \"possible_reencode_reason\": [],\n  \"keyframe_snapped\": false,\n  \"start_snapped\": false,\n  \"reencode_reason\": [],\n  \"least_exact_precision\": \"packet\",\n  \"segment_precision\": null,\n  \"edit_list\": true,\n  \"stored_preroll_seconds\": 0.0,\n  \"av_start_skew_seconds\": 0.0,\n  \"join_check\": null,\n  \"segment_end_snap_seconds\": null,\n  \"declick_ms\": null,\n  \"notes\": [],\n  \"vfr_check\": {\n    \"heuristic\": true,\n    \"measured\": \"sampled_cfr\",\n    \"windows\": 1,\n    \"deltas\": 96,\n    \"method\": \"sampled\",\n    \"guard\": \"sampled\"\n  },\n  \"nearest_keyframes\": null,\n  \"lossless_alternative\": null,\n  \"snap\": null,\n  \"audition\": null\n}\n",
+  "stderr": "$ /opt/ffsbx/bin/ffmpeg -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -ss 0.000000 -i /opt/ffsbx/work/root/src.mp4 -t 1.000000 -c copy -movflags +faststart /opt/ffsbx/work/root/e3.mp4\nwrote /opt/ffsbx/work/root/e3.mp4 (1.080s, expected ~1.000s, lossless stream copy, packet precision)\n"
+ },
+ {
+  "mcp": [
+   {
+    "jsonrpc": "2.0",
+    "id": 0,
+    "method": "initialize",
+    "params": {
+     "protocolVersion": "2024-11-05",
+     "capabilities": {},
+     "clientInfo": {
+      "name": "a",
+      "version": "0"
+     }
+    }
+   },
+   {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+     "name": "fit",
+     "arguments": {
+      "input": "/opt/ffsbx/work/root/src.mp4",
+      "aspect": "9:16",
+      "fit": "pad",
+      "output": "/opt/ffsbx/work/root/e3m.mp4"
+     }
+    }
+   },
+   {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "method": "tools/call",
+    "params": {
+     "name": "caption",
+     "arguments": {
+      "input": "/opt/ffsbx/work/root/src.mp4",
+      "srt": [
+       "/opt/ffsbx/work/root/inside.srt"
+      ],
+      "output": "/opt/ffsbx/work/root/e3c.mp4"
+     }
+    }
+   }
+  ],
+  "responses": [
+   "{\"jsonrpc\": \"2.0\", \"id\": 0, \"result\": {\"protocolVersion\": \"2024-11-05\", \"capabilities\": {\"tools\": {}, \"prompts\": {}}, \"serverInfo\": {\"name\": \"ffmpeg-skill\", \"version\": \"4.38.2\"}, \"instructions\": \"Structured arguments: keys are the input_schema property names (argparse dests), positionals are passed by name, output -> -o. Or argv: the raw CLI list (non-canonical; all other keys are then ignored). Media paths must be absolute.\"}}",
+   "{\"jsonrpc\": \"2.0\", \"id\": 1, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"status\\\": \\\"completed\\\",\\n  \\\"wrote\\\": \\\"4.017 s, 136x240, 25.0 fps, picture and sound\\\",\\n  \\\"output\\\": \\\"/opt/ffsbx/work/root/e3m.mp4\\\",\\n  \\\"dry_run\\\": false,\\n  \\\"commands\\\": [\\n    \\\"/opt/ffsbx/bin/ffmpeg -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -i /opt/ffsbx/work/root/src.mp4 -vf 'scale=136:240:force_original_aspect_ratio=decrease,pad=136:240:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1' -map 0:v:0 -map 0:a:0 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -map '0:s?' -c:s copy -map '0:d?' -c:d copy /opt/ffsbx/work/root/e3m.mp4\\\"\\n  ],\\n  \\\"probe\\\": {\\n    \\\"file\\\": \\\"/opt/ffsbx/work/root/e3m.mp4\\\",\\n    \\\"format\\\": \\\"mov,mp4,m4a,3gp,3g2,mj2\\\",\\n    \\\"duration\\\": 4.017007,\\n    \\\"start_time\\\": 0.0,\\n    \\\"size_bytes\\\": 126108,\\n    \\\"bitrate\\\": 251148,\\n    \\\"video\\\": {\\n      \\\"codec\\\": \\\"h264\\\",\\n      \\\"profile\\\": \\\"High\\\",\\n      \\\"width\\\": 136,\\n      \\\"height\\\": 240,\\n      \\\"display_aspect\\\": \\\"17:30\\\",\\n      \\\"sample_aspect_ratio\\\": \\\"1:1\\\",\\n      \\\"fps\\\": 25.0,\\n      \\\"r_frame_rate\\\": \\\"25/1\\\",\\n      \\\"avg_frame_rate\\\": \\\"25/1\\\",\\n      \\\"variable_frame_rate_suspected\\\": false,\\n      \\\"pix_fmt\\\": \\\"yuv420p\\\",\\n      \\\"bit_depth\\\": 8,\\n      \\\"hdr\\\": false,\\n      \\\"hdr_signal\\\": false,\\n      \\\"bt2020_or_hdr\\\": false,\\n      \\\"hdr_format\\\": null,\\n      \\\"dolby_vision\\\": null,\\n      \\\"hdr10_static\\\": null,\\n      \\\"color_space\\\": \\\"bt709\\\",\\n      \\\"color_primaries\\\": \\\"bt709\\\",\\n      \\\"color_transfer\\\": \\\"bt709\\\",\\n      \\\"color_range\\\": \\\"tv\\\",\\n      \\\"rotation\\\": 0,\\n      \\\"nb_frames\\\": 100,\\n      \\\"duration\\\": 4.0,\\n      \\\"tagged_duration\\\": null,\\n      \\\"start_time\\\": 0.0,\\n      \\\"bitrate\\\": 133112\\n    },\\n    \\\"audio\\\": {\\n      \\\"codec\\\": \\\"aac\\\",\\n      \\\"channels\\\": 1,\\n      \\\"channel_layout\\\": \\\"mono\\\",\\n      \\\"sample_rate\\\": 44100,\\n      \\\"bitrate\\\": 108652,\\n      \\\"duration\\\": 4.017007,\\n      \\\"start_time\\\": 0.0,\\n      \\\"tagged_duration\\\": null\\n    },\\n    \\\"subtitle_streams\\\": 0,\\n    \\\"data_streams\\\": 0,\\n    \\\"stream_counts\\\": {\\n      \\\"video\\\": 1,\\n      \\\"audio\\\": 1\\n    },\\n    \\\"chapters\\\": [],\\n    \\\"tags\\\": {},\\n    \\\"timecode\\\": {\\n      \\\"value\\\": null,\\n      \\\"drop_frame\\\": null,\\n      \\\"source\\\": null\\n    },\\n    \\\"subtitle_stream_details\\\": [],\\n    \\\"audio_streams\\\": [\\n      {\\n       ",
+   "{\"jsonrpc\": \"2.0\", \"id\": 2, \"result\": {\"content\": [{\"type\": \"text\", \"text\": \"{\\n  \\\"status\\\": \\\"completed\\\",\\n  \\\"wrote\\\": \\\"4.017 s, 320x240, 25.0 fps, picture and sound\\\",\\n  \\\"output\\\": \\\"/opt/ffsbx/work/root/e3c.mp4\\\",\\n  \\\"dry_run\\\": false,\\n  \\\"commands\\\": [\\n    \\\"/opt/ffsbx/bin/ffmpeg -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -i /opt/ffsbx/work/root/src.mp4 -map 0:v:0 -vf 'subtitles=filename=/opt/ffsbx/work/root/inside.srt:force_style='\\\\\\\\''FontName=DejaVu Sans,FontSize=24,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,BackColour=&H80000000,BorderStyle=1,Outline=2,Shadow=0,Bold=0,Alignment=2,MarginV=30'\\\\\\\\''' -map 0:a:0 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k /opt/ffsbx/work/root/e3c.mp4\\\"\\n  ],\\n  \\\"probe\\\": {\\n    \\\"file\\\": \\\"/opt/ffsbx/work/root/e3c.mp4\\\",\\n    \\\"format\\\": \\\"mov,mp4,m4a,3gp,3g2,mj2\\\",\\n    \\\"duration\\\": 4.017007,\\n    \\\"start_time\\\": 0.0,\\n    \\\"size_bytes\\\": 244140,\\n    \\\"bitrate\\\": 486212,\\n    \\\"video\\\": {\\n      \\\"codec\\\": \\\"h264\\\",\\n      \\\"profile\\\": \\\"High\\\",\\n      \\\"width\\\": 320,\\n      \\\"height\\\": 240,\\n      \\\"display_aspect\\\": \\\"4:3\\\",\\n      \\\"sample_aspect_ratio\\\": \\\"1:1\\\",\\n      \\\"fps\\\": 25.0,\\n      \\\"r_frame_rate\\\": \\\"25/1\\\",\\n      \\\"avg_frame_rate\\\": \\\"25/1\\\",\\n      \\\"variable_frame_rate_suspected\\\": false,\\n      \\\"pix_fmt\\\": \\\"yuv420p\\\",\\n      \\\"bit_depth\\\": 8,\\n      \\\"hdr\\\": false,\\n      \\\"hdr_signal\\\": false,\\n      \\\"bt2020_or_hdr\\\": false,\\n      \\\"hdr_format\\\": null,\\n      \\\"dolby_vision\\\": null,\\n      \\\"hdr10_static\\\": null,\\n      \\\"color_space\\\": \\\"bt709\\\",\\n      \\\"color_primaries\\\": \\\"bt709\\\",\\n      \\\"color_transfer\\\": \\\"bt709\\\",\\n      \\\"color_range\\\": \\\"tv\\\",\\n      \\\"rotation\\\": 0,\\n      \\\"nb_frames\\\": 100,\\n      \\\"duration\\\": 4.0,\\n      \\\"tagged_duration\\\": null,\\n      \\\"start_time\\\": 0.0,\\n      \\\"bitrate\\\": 369020\\n    },\\n    \\\"audio\\\": {\\n      \\\"codec\\\": \\\"aac\\\",\\n      \\\"channels\\\": 1,\\n      \\\"channel_layout\\\": \\\"mono\\\",\\n      \\\"sample_rate\\\": 44100,\\n      \\\"bitrate\\\": 108652,\\n      \\\"duration\\\": 4.017007,\\n      \\\"start_time\\\": 0.0,\\n      \\\"tagged_duration\\\": null\\n    },\\n    \\\"subtitle_streams\\\": 0,\\n    \\\"data_streams\\\": 0,\\n    \\\"stream_counts\\\": {\\n      \\\"video\\\": 1,\\n      \\\"audio\\\": 1\\n    },\\n    \\\"chapters\\\": [],\\n    \\\"tags\\\": {},\\n    \\\"timecode\\\": {\\n      \\\"value\\\": null,\\n      \\\"drop_frame\\\": null,\\n      \\\"source\\\":"
+  ]
+ },
+ {
+  "cmd": [
+   "batch",
+   "/opt/ffsbx/work/root/b2",
+   "--recipe",
+   "/opt/ffsbx/work/root/r2.json",
+   "--json"
+  ],
+  "rc": 0,
+  "stdout": "{\n  \"status\": \"completed\",\n  \"output\": null,\n  \"dry_run\": false,\n  \"commands\": [],\n  \"verified\": true,\n  \"lossless\": false,\n  \"verification\": [\n    {\n      \"step\": \"item\",\n      \"file\": \"/opt/ffsbx/work/root/b2/a.mp4\",\n      \"ok\": true\n    }\n  ],\n  \"results\": [\n    {\n      \"file\": \"/opt/ffsbx/work/root/b2/a.mp4\",\n      \"output\": \"/opt/ffsbx/work/root/b2/out/a_out.mp4\",\n      \"ok\": true,\n      \"seconds\": 1.3,\n      \"verified\": true,\n      \"cut_reencoded\": [\n        false\n      ],\n      \"cut_reencode_reasons\": [],\n      \"encoder\": \"copy\"\n    }\n  ],\n  \"processed\": 1,\n  \"total\": 1,\n  \"jobs\": 1,\n  \"jobs_requested\": 1,\n  \"wall_seconds\": 1.3,\n  \"item_seconds_total\": 1.3,\n  \"timed_out\": false,\n  \"cut_stream_copy\": {\n    \"calls\": 1,\n    \"stream_copy\": 1,\n    \"reencoded\": 0,\n    \"stream_copy_rate\": 1.0\n  },\n  \"cut_reencode_reasons\": {}\n}\n",
+  "stderr": "=== a.mp4\n  \u2192 cut.py /opt/ffsbx/work/root/b2/a.mp4 --start 0 --end 1 -o /opt/ffsbx/work/root/b2/out/a_out.mp4 --timeout 1800 --json\n1/1 processed, 0 from cache\ncut.py: 1/1 call(s) stayed fully lossless stream-copy (100%), 0 re-encoded a range or its --segments join\n"
+ },
+ {
+  "cmd": [
+   "overlay",
+   "/opt/ffsbx/work/root/src.mp4",
+   "--brand",
+   "/opt/ffsbx/work/root/brand_out.json",
+   "--logo",
+   "-o",
+   "/opt/ffsbx/work/root/ov_brand.mp4",
+   "--json"
+  ],
+  "rc": 1,
+  "stdout": "{\n  \"status\": \"failed\",\n  \"exit_code\": 1,\n  \"error\": {\n    \"kind\": \"input\",\n    \"message\": \"input '/opt/ffsbx/work/outside/logo.png' resolves to '/opt/ffsbx/work/outside/logo.png', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root); move the file under one of them or add its directory to the variable\",\n    \"code\": \"INPUT_INVALID\",\n    \"retryable\": false,\n    \"reason\": \"path_outside_roots\",\n    \"details\": {\n      \"path\": \"/opt/ffsbx/work/outside/logo.png\",\n      \"resolved\": \"/opt/ffsbx/work/outside/logo.png\",\n      \"roots\": [\n        \"/opt/ffsbx/work/root\"\n      ],\n      \"ignored\": []\n    }\n  },\n  \"commands\": []\n}\n",
+  "stderr": "error: input '/opt/ffsbx/work/outside/logo.png' resolves to '/opt/ffsbx/work/outside/logo.png', outside the directories FFMPEG_SKILL_ROOTS allows (/opt/ffsbx/work/root); move the file under one of them or add its directory to the variable\n"
+ },
+ {
+  "cmd": [
+   "fit",
+   "/opt/ffsbx/work/root/src.mp4",
+   "--aspect",
+   "1:1",
+   "--fit",
+   "pad",
+   "-o",
+   "/opt/ffsbx/work/root/int_9.mp4",
+   "--json"
+  ],
+  "rc": 1,
+  "stdout": "{\n  \"status\": \"failed\",\n  \"exit_code\": 1,\n  \"error\": {\n    \"kind\": \"input\",\n    \"message\": \"refusing to overwrite existing output '/opt/ffsbx/work/root/int_9.mp4': pass --overwrite to replace it, or choose another -o path\",\n    \"code\": \"INPUT_INVALID\",\n    \"retryable\": false,\n    \"hint\": \"pass --overwrite, or choose another -o path\",\n    \"reason\": \"output_exists\",\n    \"details\": {\n      \"outputs\": [\n        {\n          \"path\": \"/opt/ffsbx/work/root/int_9.mp4\",\n          \"resolved\": \"/opt/ffsbx/work/root/int_9.mp4\",\n          \"size\": 3145776,\n          \"mtime_ns\": 1796159489709516700\n        }\n      ]\n    }\n  },\n  \"commands\": [],\n  \"notes\": [\n    \"the frame is 240x240: --aspect alone keeps the source's size and never enlarges; --width 1080 gives the usual delivery frame of this shape (enlarged 4.5x)\"\n  ]\n}\n",
+  "stderr": "the frame is 240x240: --aspect alone keeps the source's size and never enlarges; --width 1080 gives the usual delivery frame of this shape (enlarged 4.5x)\nerror: refusing to overwrite existing output '/opt/ffsbx/work/root/int_9.mp4': pass --overwrite to replace it, or choose another -o path\nhint: pass --overwrite, or choose another -o path\n"
+ },
+ {
+  "cmd": [
+   "fit",
+   "/opt/ffsbx/work/root/src.mp4",
+   "--aspect",
+   "1:1",
+   "--fit",
+   "pad",
+   "-o",
+   "/opt/ffsbx/work/root/int_9.mp4",
+   "--overwrite",
+   "--json"
+  ],
+  "rc": 0,
+  "stdout": "alse,\n      \"hdr_format\": null,\n      \"dolby_vision\": null,\n      \"hdr10_static\": null,\n      \"color_space\": \"bt709\",\n      \"color_primaries\": \"bt709\",\n      \"color_transfer\": \"bt709\",\n      \"color_range\": \"tv\",\n      \"rotation\": 0,\n      \"nb_frames\": 100,\n      \"duration\": 4.0,\n      \"tagged_duration\": null,\n      \"start_time\": 0.0,\n      \"bitrate\": 320692\n    },\n    \"audio\": {\n      \"codec\": \"aac\",\n      \"channels\": 1,\n      \"channel_layout\": \"mono\",\n      \"sample_rate\": 44100,\n      \"bitrate\": 108652,\n      \"duration\": 4.017007,\n      \"start_time\": 0.0,\n      \"tagged_duration\": null\n    },\n    \"subtitle_streams\": 0,\n    \"data_streams\": 0,\n    \"stream_counts\": {\n      \"video\": 1,\n      \"audio\": 1\n    },\n    \"chapters\": [],\n    \"tags\": {},\n    \"timecode\": {\n      \"value\": null,\n      \"drop_frame\": null,\n      \"source\": null\n    },\n    \"subtitle_stream_details\": [],\n    \"audio_streams\": [\n      {\n        \"index\": 0,\n        \"codec\": \"aac\",\n        \"channels\": 1,\n        \"channel_layout\": \"mono\",\n        \"sample_rate\": 44100,\n        \"language\": \"und\",\n        \"title\": null\n      }\n    ]\n  },\n  \"output_identity\": {\n    \"size\": 220001,\n    \"mtime_ns\": 1796159571213096552\n  },\n  \"verified\": true,\n  \"lossless\": false,\n  \"verification\": [\n    {\n      \"step\": \"probe\",\n      \"ok\": true\n    }\n  ],\n  \"unverified\": [\n    \"subject_framing\"\n  ],\n  \"encoder\": \"libx264\",\n  \"encode\": {\n    \"codec\": \"h264\",\n    \"crf\": 18,\n    \"preset\": \"medium\",\n    \"hw\": false,\n    \"policy\": null\n  },\n  \"dropped_non_av_streams\": false,\n  \"placed\": {\n    \"x\": 0,\n    \"y\": 30,\n    \"width\": 240,\n    \"height\": 180,\n    \"frame_width\": 240,\n    \"frame_height\": 240,\n    \"scale\": 0.75,\n    \"source_width\": 320,\n    \"source_height\": 240\n  },\n  \"picture\": {\n    \"measured\": true,\n    \"x\": 0,\n    \"y\": 30,\n    \"width\": 240,\n    \"height\": 180,\n    \"frame_width\": 240,\n    \"frame_height\": 240,\n    \"frame_share\": 0.75,\n    \"scale\": 0.75,\n    \"cropped\": {\n      \"left\": 0,\n      \"right\": 0,\n      \"top\": 0,\n      \"bottom\": 0\n    }\n  },\n  \"notes\": [\n    \"the frame is 240x240: --aspect alone keeps the source's size and never enlarges; --width 1080 gives the usual delivery frame of this shape (enlarged 4.5x)\",\n    \"picture: scaled to 75.0% of the source's width (240x180 in a 240x240 frame): with no --width or --height the frame keeps the source's height or width (give --width/--height for a larger frame)\"\n  ],\n  \"diagnostics\": {\n    \"fallbacks\": [\n      {\n        \"code\": \"stale_lock_taken_over\",\n        \"message\": \"took over the stale output lock /opt/ffsbx/work/root/.int_9.mp4.ffskill-lock: its pid 1078 no longer runs\",\n        \"lock\": \"/opt/ffsbx/work/root/.int_9.mp4.ffskill-lock\",\n        \"output\": \"/opt/ffsbx/work/root/int_9.mp4\",\n        \"pid\": 1078,\n        \"pid_alive\": false,\n        \"deadline\": \"2026-12-01T23:12:25Z\",\n        \"why\": \"pid_dead\",\n        \"audit_log\": {\n          \"path\": \"/opt/ffsbx/work/root/.int_9.mp4.ffskill-audit.jsonl\",\n          \"written\": true\n        }\n      }\n    ]\n  }\n}\n",
+  "stderr": "the frame is 240x240: --aspect alone keeps the source's size and never enlarges; --width 1080 gives the usual delivery frame of this shape (enlarged 4.5x)\n$ /opt/ffsbx/bin/ffmpeg -hide_banner -loglevel error -nostdin -y -protocol_whitelist file -i /opt/ffsbx/work/root/src.mp4 -vf 'scale=240:240:force_original_aspect_ratio=decrease,pad=240:240:(ow-iw)/2:(oh-ih)/2:color=black,setsar=1' -map 0:v:0 -map 0:a:0 -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -map '0:s?' -c:s copy -map '0:d?' -c:d copy /opt/ffsbx/work/root/int_9.mp4\ntook over the stale output lock /opt/ffsbx/work/root/.int_9.mp4.ffskill-lock: its pid 1078 no longer runs\nwrote /opt/ffsbx/work/root/int_9.mp4 (4.017s, 240x240)\npicture: scaled to 75.0% of the source's width (240x180 in a 240x240 frame): with no --width or --height the frame keeps the source's height or width (give --width/--height for a larger frame)\n"
+ }
+]
